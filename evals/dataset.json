@@ -1,0 +1,184 @@
+[
+  {
+    "body": "I typed SHOES in the search box and it says no results, but I can see shoes on the page. Very confusing.",
+    "bug_id": "search-case-sensitive",
+    "id": 1,
+    "label": "bug",
+    "title": "Search doesn't work"
+  },
+  {
+    "body": "When I search with capital letters nothing is found. Lowercase works fine. Looking for a backpack took me ages.",
+    "bug_id": "search-case-sensitive",
+    "id": 2,
+    "label": "bug",
+    "title": "Cannot find products"
+  },
+  {
+    "body": "I applied WELCOME10 a few times by accident and the total kept getting cheaper every time. Pretty sure that's not intended.",
+    "bug_id": "discount-reusable",
+    "id": 3,
+    "label": "bug",
+    "title": "Discount code bug??"
+  },
+  {
+    "body": "The price in my cart went from 80 to 72 to 64.80 just by pressing apply on the coupon again. The discount should only count once.",
+    "bug_id": "discount-reusable",
+    "id": 4,
+    "label": "bug",
+    "title": "Cart total wrong"
+  },
+  {
+    "body": "The appointment calendar let me book a date in the past, like last week. It confirmed the booking and everything.",
+    "bug_id": "past-date-booking",
+    "id": 5,
+    "label": "bug",
+    "title": "Booked yesterday lol"
+  },
+  {
+    "body": "I picked a date from 2020 for my appointment and it reserved it without any warning. Surely that should be blocked.",
+    "bug_id": "past-date-booking",
+    "id": 6,
+    "label": "bug",
+    "title": "Date validation missing"
+  },
+  {
+    "body": "I typed my name instead of an email in the newsletter box and it said subscribed. It accepts any invalid mail address.",
+    "bug_id": "email-no-validation",
+    "id": 7,
+    "label": "bug",
+    "title": "Newsletter signup broken"
+  },
+  {
+    "body": "Sign up for the newsletter accepted 'hello' as an email address even though there is no @ in it.",
+    "bug_id": "email-no-validation",
+    "id": 8,
+    "label": "bug",
+    "title": "Email check"
+  },
+  {
+    "body": "I opened the help popup and now I can't close it. The X button does nothing and I'm stuck on that window.",
+    "bug_id": "modal-close-broken",
+    "id": 9,
+    "label": "bug",
+    "title": "Help window stuck"
+  },
+  {
+    "body": "The help modal opens fine but there is no way to close it. I had to reload the whole page to get out.",
+    "bug_id": "modal-close-broken",
+    "id": 10,
+    "label": "bug",
+    "title": "Can't exit help"
+  },
+  {
+    "body": "Every time I search for SHOES or HAT in uppercase I get no results at all, even though those products exist.",
+    "bug_id": "search-case-sensitive",
+    "id": 11,
+    "label": "bug",
+    "title": "Search is broken for me"
+  },
+  {
+    "body": "If you keep applying the discount code the total price drops towards zero. Someone could get everything almost free.",
+    "bug_id": "discount-reusable",
+    "id": 12,
+    "label": "bug",
+    "title": "Free shoes?"
+  },
+  {
+    "body": "Can you add PayPal as a payment option? It would be nice for people who don't use cards.",
+    "id": 13,
+    "label": "noise",
+    "title": "PayPal please"
+  },
+  {
+    "body": "Feature request: please add a dark mode to the shop, my eyes hurt at night.",
+    "id": 14,
+    "label": "noise",
+    "title": "Dark mode"
+  },
+  {
+    "body": "How do I change my delivery address after ordering? Where is that option in my account?",
+    "id": 15,
+    "label": "noise",
+    "title": "Delivery question"
+  },
+  {
+    "body": "Buy now and get free money with our crypto giveaway, limited time only for smart shoppers everywhere.",
+    "id": 16,
+    "label": "noise",
+    "title": "Amazing offer"
+  },
+  {
+    "body": "I wish the shoes came in blue. Suggestion: more colours for the whole catalogue please.",
+    "id": 17,
+    "label": "noise",
+    "title": "Blue shoes"
+  },
+  {
+    "body": "Where can I find your opening hours for the physical store on weekends and holidays?",
+    "id": 18,
+    "label": "noise",
+    "title": "Opening hours"
+  },
+  {
+    "body": "Could you add gift wrapping at checkout? Would be nice for birthdays and Christmas presents.",
+    "id": 19,
+    "label": "noise",
+    "title": "Gift wrapping"
+  },
+  {
+    "body": "Please add support for loyalty points so regular customers get rewarded for shopping here often.",
+    "id": 20,
+    "label": "noise",
+    "title": "Loyalty points"
+  },
+  {
+    "body": "It doesn't work.",
+    "id": 21,
+    "label": "needs-info",
+    "title": "Broken"
+  },
+  {
+    "body": "Page broken fix pls",
+    "id": 22,
+    "label": "needs-info",
+    "title": "Error"
+  },
+  {
+    "body": "Something is wrong.",
+    "id": 23,
+    "label": "needs-info",
+    "title": "Help"
+  },
+  {
+    "body": "There is a bug.",
+    "id": 24,
+    "label": "needs-info",
+    "title": "Bug"
+  },
+  {
+    "id": 25,
+    "label": "bug",
+    "bug_id": "modal-close-broken",
+    "title": "Little cross does nothing",
+    "body": "I pressed the little cross in the corner of the box that popped up and nothing happened. I had to refresh the whole page to get rid of it."
+  },
+  {
+    "id": 26,
+    "label": "bug",
+    "bug_id": "discount-reusable",
+    "title": "Amount keeps going down",
+    "body": "The amount I have to pay keeps going down every time I press the apply button with my voucher. That cannot be right, can it?"
+  },
+  {
+    "id": 27,
+    "label": "noise",
+    "title": "Student discount",
+    "body": "Can you add a student discount code for university students? It would help a lot of us."
+  },
+  {
+    "id": 28,
+    "label": "needs-info",
+    "title": "Website not working",
+    "body": "The website is not working properly since yesterday. Please fix it as soon as possible, thank you very much."
+  }
+]

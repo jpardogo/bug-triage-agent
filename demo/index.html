@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo Shop — Bug Triage Agent target app</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+  button { padding: .5rem 1rem; cursor: pointer; }
+  #modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); }
+  #modal .box { background:#fff; margin:15% auto; padding:1rem; width:300px; border-radius:8px; }
+</style>
+</head>
+<body>
+<h1>Demo Shop</h1>
+<p>A deliberately buggy demo app. It is the reproduction target for the
+   Bug Triage Agent: every bug below is planted, known and reproducible.
+   Open <code>demo/index.html</code> in a browser and try to break it,
+   then report what you find like a non-technical user would.</p>
+
+<div class="card">
+  <h2>Search products</h2>
+  <input id="q" placeholder="Try: SHOES">
+  <button onclick="search()">Search</button>
+  <ul id="results"></ul>
+</div>
+
+<div class="card">
+  <h2>Cart</h2>
+  <p>Shoes — €80.00</p>
+  <p>Discount code <code>WELCOME10</code> = 10% off</p>
+  <input id="code" placeholder="Discount code">
+  <button onclick="applyCode()">Apply</button>
+  <p>Total: <strong id="total">€80.00</strong></p>
+</div>
+
+<div class="card">
+  <h2>Book an appointment</h2>
+  <input type="date" id="date">
+  <button onclick="book()">Book</button>
+  <p id="booking"></p>
+</div>
+
+<div class="card">
+  <h2>Newsletter</h2>
+  <input id="email" placeholder="you@example.com">
+  <button onclick="subscribe()">Subscribe</button>
+  <p id="sub"></p>
+</div>
+
+<div class="card">
+  <h2>Help</h2>
+  <button onclick="document.getElementById('modal').style.display='block'">Open help</button>
+</div>
+
+<div id="modal">
+  <div class="box">
+    <button style="float:right" onclick="closeModal()">✕</button>
+    <p>How can we help?</p>
+  </div>
+</div>
+
+<script>
+const PRODUCTS = ["shoes", "shirt", "hat", "backpack"];
+let total = 80.00;
+
+function search() {
+  // PLANTED BUG #1: search is case-sensitive, "SHOES" finds nothing.
+  const q = document.getElementById('q').value;
+  const found = PRODUCTS.filter(p => p.includes(q));
+  document.getElementById('results').innerHTML =
+    found.length ? found.map(p => `<li>${p}</li>`).join('') : '<li>No results</li>';
+}
+
+function applyCode() {
+  // PLANTED BUG #2: discount can be applied repeatedly, total keeps dropping.
+  if (document.getElementById('code').value === 'WELCOME10') {
+    total = total * 0.9;
+    document.getElementById('total').textContent = '€' + total.toFixed(2);
+  }
+}
+
+function book() {
+  // PLANTED BUG #3: past dates are accepted.
+  const d = document.getElementById('date').value;
+  document.getElementById('booking').textContent = d ? `Booked for ${d}` : 'Pick a date';
+}
+
+function subscribe() {
+  // PLANTED BUG #4: any string is accepted as an email, even without "@".
+  const e = document.getElementById('email').value;
+  document.getElementById('sub').textContent = e ? `Subscribed: ${e}` : 'Enter an email';
+}
+
+function closeModal() {
+  // PLANTED BUG #5: close button does nothing (wrong element id).
+  document.getElementById('help-modal').style.display = 'none';
+}
+</script>
+</body>
+</html>

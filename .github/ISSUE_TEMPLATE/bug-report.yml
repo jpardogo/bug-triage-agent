@@ -1,0 +1,40 @@
+name: Something is not working
+description: Report a problem in plain words — no technical knowledge needed. Our triage agent will interpret, reproduce and rewrite it for the engineering team.
+title: "[Report] "
+labels: ["triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Just describe it like you'd tell a friend.
+        Don't worry about technical terms — that's our job.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you see? What went wrong?
+      placeholder: "e.g. I searched for SHOES and it said no results, but shoes are right there on the page."
+    validations:
+      required: true
+  - type: textarea
+    id: what-were-you-doing
+    attributes:
+      label: What were you doing just before?
+      description: The steps you took, in your own words.
+      placeholder: "e.g. I opened the shop, typed in the search box and pressed Search."
+    validations:
+      required: true
+  - type: textarea
+    id: what-expected
+    attributes:
+      label: What did you expect to happen?
+      placeholder: "e.g. I expected to see the shoes."
+    validations:
+      required: false
+  - type: input
+    id: device
+    attributes:
+      label: Phone or computer? Which browser?
+      placeholder: "e.g. iPhone, Safari — or just 'my laptop'"
+    validations:
+      required: false
