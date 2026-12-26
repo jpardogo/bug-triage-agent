@@ -12,11 +12,21 @@ Autonomy rule: the agent only earns more autonomy (e.g. auto-discarding
 noise) when these numbers stay above agreed thresholds on a growing dataset.
 Until then, discards are proposals a human approves, and merge is human-only.
 
-Usage: python3 evals/run_evals.py
+Gates (rubric v1.0.0, evals/RUBRIC.md) — one gate per important check, so a
+regression in one cannot hide behind another metric improving:
+- triage accuracy        >= 85%  (baseline 89%)
+- false discard rate     <= 15%  (baseline 14%)
+- rewrite completeness   >= 95%  (baseline 100%)
+Exits non-zero if a selected gate fails. CI runs each gate as its own step
+(.github/workflows/evals.yml).
+
+Usage: python3 evals/run_evals.py [--gate accuracy|false-discard|rewrite|all]
+                                   [--no-gates]
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -30,7 +40,21 @@ REQUIRED_SECTIONS = ["## Bug:", "### What the reporter said",
                      "### Actual behaviour", "### Reproduction evidence"]
 
 
+GATES = {
+    "accuracy": ("Triage accuracy", ">=", 0.85),
+    "false-discard": ("False discard rate", "<=", 0.15),
+    "rewrite": ("Rewrite completeness", ">=", 0.95),
+}
+
+
 def main() -> int:
+    ap = argparse.ArgumentParser(description="Bug Triage Agent evals")
+    ap.add_argument("--gate", choices=[*GATES, "all"], default="all",
+                    help="enforce only this gate (default: all)")
+    ap.add_argument("--no-gates", action="store_true",
+                    help="report metrics without failing on gates")
+    args = ap.parse_args()
+
     dataset = json.loads((ROOT / "evals" / "dataset.json").read_text())
     results = []
     for row in dataset:
@@ -67,6 +91,26 @@ def main() -> int:
         for row, r in misses:
             print(f"  #{row['id']} labelled {row['label']}, "
                   f"agent said {r.verdict} — {row['title']}")
+
+    values = {
+        "accuracy": correct / len(dataset) if dataset else 0.0,
+        "false-discard": false_discards / len(bugs) if bugs else 0.0,
+        "rewrite": complete / len(rewrites) if rewrites else 0.0,
+    }
+    selected = list(GATES) if args.gate == "all" else [args.gate]
+    print("\nGates (rubric v1.0.0):")
+    failed = []
+    for name in selected:
+        label, op, threshold = GATES[name]
+        value = values[name]
+        ok = value >= threshold if op == ">=" else value <= threshold
+        print(f"  [{'PASS' if ok else 'FAIL'}] {label}: "
+              f"{100 * value:.0f}% (gate {op} {100 * threshold:.0f}%)")
+        if not ok:
+            failed.append(name)
+    if failed and not args.no_gates:
+        print(f"\nEval gate(s) failed: {', '.join(failed)}")
+        return 1
     return 0
 
 
