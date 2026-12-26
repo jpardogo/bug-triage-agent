@@ -1,6 +1,6 @@
 # Eval Rubric — Bug Triage Agent
 
-**Version:** 1.0.0
+**Version:** 1.1.0
 **Date:** 2026-12-26
 **Applies to:** `evals/dataset.json`, `evals/run_evals.py`, and any classifier
 backend behind `classify()` in `agent/triage.py` (rule-based today, LLM next).
@@ -51,10 +51,15 @@ vague-but-real report as noise instead of asking.
 
 A rewrite is produced only for `bug` verdicts. PASS requires **all** of:
 
-- All template sections present: `## Bug:`, `### What the reporter said`,
-  `### Steps to reproduce`, `### Expected behaviour`,
-  `### Actual behaviour`, `### Reproduction evidence`
+- All template sections present: `## Bug:`,
+  `### Original feedback (verbatim)`, `### Steps to reproduce`,
+  `### Expected behaviour`, `### Actual behaviour`,
+  `### Reproduction evidence`
   (checked automatically as rewrite completeness).
+- **Verbatim audit trail.** The original title and body are quoted word for
+  word under `### Original feedback (verbatim)`, unedited, so a reader can
+  audit what the rewrite paraphrased away (checked automatically; gate
+  = 100%, no exceptions).
 - **No invented facts.** Every claim traces to what the reporter said or to
   reproduction evidence actually observed. Unknowns are marked unknown.
 - Steps to reproduce are the verified steps, not a paraphrase of the
@@ -95,7 +100,7 @@ into one rewrite.
 
 Separate gate per important check, so one regression cannot hide behind
 another metric improving. Thresholds are set just inside the current
-baseline (89% / 14% / 100%) so CI catches regressions without demanding
+baseline (89% / 14% / 100% / 100%) so CI catches regressions without demanding
 perfection from a 28-report dataset:
 
 | Gate | Threshold | Baseline (2026-12-26) |
@@ -103,6 +108,7 @@ perfection from a 28-report dataset:
 | Triage accuracy | ≥ 85% | 89% (25/28) |
 | False discard rate | ≤ 15% | 14% (2/14) |
 | Rewrite completeness | ≥ 95% | 100% (13/13) |
+| Verbatim quote | = 100% | 100% (13/13) |
 
 Tightening a threshold is a rubric change: bump the version and record the
 new baseline. Loosening one requires a written reason in the changelog —
@@ -120,5 +126,7 @@ never silently to make CI green.
 
 ## Changelog
 
+- **1.1.0 (2026-12-26):** Rewrites must quote the original feedback
+  verbatim as an audit trail; new verbatim-quote gate at 100%.
 - **1.0.0 (2026-12-26):** First versioned rubric. Triage + rewrite PASS/FAIL
   criteria, edge-case rulings from the current dataset's misses, CI gates.
