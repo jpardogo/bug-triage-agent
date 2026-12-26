@@ -17,7 +17,9 @@ discarding noise.
 2. **Triage agent** — interprets the report and tries to reproduce it
    against the app (`agent/repro.py`).
 3. **Decision** — if it is not a real problem, propose discard with a reason;
-   if it is real, rewrite it with a bug template, inventing nothing.
+   if it is real, rewrite it with a bug template, inventing nothing, and
+   quote the original feedback verbatim next to the rewrite so any
+   paraphrasing can be audited.
 4. **Design** — if visual, propose a design in Figma following the platform
    design system and brand. *(roadmap)*
 5. **Valuation agent** — estimates cost/impact and assigns it to a release.
@@ -28,6 +30,8 @@ discarding noise.
 
 - Never invent facts: rewrites contain only what the reporter said plus what
   the reproduction harness actually observed.
+- Audit trail: every rewrite quotes the original feedback verbatim
+  (`### Original feedback (verbatim)`), checked by its own eval gate.
 - Discards are proposals. A human approves them.
 - Autonomy is earned with eval data, not assumed.
 
@@ -40,9 +44,9 @@ discarding noise.
 | Reproduction harness mirroring the demo's logic | `agent/repro.py` |
 | Labelled eval dataset (28 reports) | `evals/dataset.json` |
 | Eval runner with CI gates | `evals/run_evals.py` |
-| Versioned PASS/FAIL rubric (v1.0.0) | `evals/RUBRIC.md` |
+| Versioned PASS/FAIL rubric (v1.1.0) | `evals/RUBRIC.md` |
 | Error analysis: failure modes FM-1…FM-3 | `evals/ERROR_ANALYSIS.md` |
-| Agent version (currently 0.1.0) | `VERSION` |
+| Agent version (currently 0.2.0) | `VERSION` |
 | Version-bump check for agent changes | `evals/check_version_bump.py` |
 | Eval suite in CI, one gate per check | `.github/workflows/evals.yml` *(see note below)* |
 | Plain-words GitHub issue template | `.github/ISSUE_TEMPLATE/` |
@@ -82,13 +86,14 @@ Bug precision:        12/13 (92%)
 Bug recall:           12/14 (86%)
 False discard rate:   2/14 (14%)
 Rewrite completeness: 13/13 (100%)
+Verbatim quote:       13/13 (100%)
 ```
 
 What "good" means is defined in the versioned rubric
-([`evals/RUBRIC.md`](evals/RUBRIC.md), v1.0.0): PASS/FAIL criteria for
+([`evals/RUBRIC.md`](evals/RUBRIC.md), v1.1.0): PASS/FAIL criteria for
 triage and rewrites, edge-case rulings, and separate CI gates per important
 check — accuracy ≥ 85%, false discard rate ≤ 15%, rewrite completeness
-≥ 95% — run on every push and PR by the CI workflow
+≥ 95%, verbatim quote = 100% — run on every push and PR by the CI workflow
 (`.github/workflows/evals.yml`, see the note under Versioning), one step per
 gate so a regression cannot hide behind another metric improving.
 
@@ -113,8 +118,8 @@ faithfulness beyond completeness, once an LLM writes the rewrites.
 ## Versioning: agent changes must bump `VERSION`
 
 The agent has a version number in the root [`VERSION`](VERSION) file
-(currently **0.1.0**), so eval results always belong to a labelled agent
-version: "89% accuracy" means agent 0.1.0, not whatever the code happened to
+(currently **0.2.0**), so eval results always belong to a labelled agent
+version: "89% accuracy" means agent 0.2.0, not whatever the code happened to
 be that day.
 
 The rule is enforced, not left to memory:
@@ -176,6 +181,9 @@ jobs:
       - name: "Gate: rewrite completeness >= 95%"
         if: always()
         run: python3 evals/run_evals.py --gate rewrite
+      - name: "Gate: verbatim quote = 100%"
+        if: always()
+        run: python3 evals/run_evals.py --gate verbatim
 ```
 
 </details>
