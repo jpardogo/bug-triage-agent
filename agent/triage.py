@@ -13,6 +13,8 @@ Guardrails
 ----------
 - Never invent facts: the rewrite only contains what the reporter said plus
   what the reproduction harness actually observed.
+- Audit trail: every rewrite quotes the original feedback verbatim, so a
+  reader can see exactly what was paraphrased away.
 - Discards are *proposals*. A human approves them (human-in-the-loop).
 - Merge is always human-only; this agent never merges anything.
 
@@ -148,16 +150,27 @@ def classify(report: Report) -> TriageResult:
     return result
 
 
+def _verbatim_quote(report: Report) -> str:
+    """Original feedback as a Markdown blockquote, word for word.
+
+    Title and body are quoted exactly as received (every line prefixed
+    with "> "), never edited, trimmed or paraphrased, so the rewrite can
+    be audited against what the reporter actually said."""
+    lines = [report.title, "", *report.body.splitlines()]
+    return "\n".join(f"> {line}" if line else ">" for line in lines)
+
+
 def rewrite(report: Report, bug: dict, evidence: str) -> str:
     """Rewrite with the bug template. Only reporter facts + observed
-    evidence; anything unknown is marked as such, never invented."""
+    evidence; anything unknown is marked as such, never invented. The
+    original feedback is quoted verbatim next to the rewrite."""
     return f"""## Bug: {bug['title']}
 
 **Area:** {bug['area']}
 **Severity:** {bug['severity']}
 
-### What the reporter said
-> {report.title} — {report.body}
+### Original feedback (verbatim)
+{_verbatim_quote(report)}
 
 ### Steps to reproduce (verified by triage agent)
 {chr(10).join(f'{i}. {s}' for i, s in enumerate(bug['steps'], 1))}
