@@ -132,9 +132,8 @@ python3 evals/check_version_bump.py origin/main...HEAD
 
 > **Note — one manual step to switch CI on:** the workflow file
 > `.github/workflows/evals.yml` (eval gates + this version gate, one step
-> each) cannot be uploaded by the Muse GitHub App, which has no
-> workflows permission. The repo owner must create it once from the GitHub
-> web UI: **Add file → Create new file → name it
+> each) is not included in the repo yet. The repo owner must create it
+> once from the GitHub web UI: **Add file → Create new file → name it
 > `.github/workflows/evals.yml`** and paste the workflow below. Until then
 > the gates run locally with the commands above; after that, every push and
 > PR gets its green/red marks automatically.
