@@ -42,7 +42,9 @@ discarding noise.
 | Eval runner with CI gates | `evals/run_evals.py` |
 | Versioned PASS/FAIL rubric (v1.0.0) | `evals/RUBRIC.md` |
 | Error analysis: failure modes FM-1…FM-3 | `evals/ERROR_ANALYSIS.md` |
-| Eval suite in CI, one gate per check | `.github/workflows/evals.yml` |
+| Agent version (currently 0.1.0) | `VERSION` |
+| Version-bump check for agent changes | `evals/check_version_bump.py` |
+| Eval suite in CI, one gate per check | `.github/workflows/evals.yml` *(see note below)* |
 | Plain-words GitHub issue template | `.github/ISSUE_TEMPLATE/` |
 
 The planted bugs: case-sensitive search, reusable discount code, booking
@@ -65,6 +67,9 @@ python3 agent/triage.py --github jpardogo/bug-triage-agent
 # Run the evals (exits non-zero if a rubric gate fails)
 python3 evals/run_evals.py
 
+# Check a PR/range bumps VERSION if it touches agent/
+python3 evals/check_version_bump.py origin/main...HEAD
+
 # Try the demo app: open demo/index.html in a browser
 ```
 
@@ -83,8 +88,8 @@ What "good" means is defined in the versioned rubric
 ([`evals/RUBRIC.md`](evals/RUBRIC.md), v1.0.0): PASS/FAIL criteria for
 triage and rewrites, edge-case rulings, and separate CI gates per important
 check — accuracy ≥ 85%, false discard rate ≤ 15%, rewrite completeness
-≥ 95% — enforced on every push and PR by
-[`.github/workflows/evals.yml`](.github/workflows/evals.yml), one step per
+≥ 95% — run on every push and PR by the CI workflow
+(`.github/workflows/evals.yml`, see the note under Versioning), one step per
 gate so a regression cannot hide behind another metric improving.
 
 The misses are the interesting part, and they are kept in the dataset on
@@ -104,6 +109,77 @@ Failure modes: **FM-1** vocabulary gap → false discard (the dangerous one,
 concentrated in exactly the non-technical reports this product serves);
 **FM-2** incidental keyword → false bug; **FM-3** (watch) rewrite
 faithfulness beyond completeness, once an LLM writes the rewrites.
+
+## Versioning: agent changes must bump `VERSION`
+
+The agent has a version number in the root [`VERSION`](VERSION) file
+(currently **0.1.0**), so eval results always belong to a labelled agent
+version: "89% accuracy" means agent 0.1.0, not whatever the code happened to
+be that day.
+
+The rule is enforced, not left to memory:
+[`evals/check_version_bump.py`](evals/check_version_bump.py) inspects the
+PR's diff and **fails if the PR touches `agent/` without also changing
+`VERSION`** — and the new version must be a valid semantic version greater
+than the old one. Changes outside `agent/` (docs, demo, evals, dataset)
+need no bump. Bump guidance: PATCH for fixes, MINOR for behaviour or prompt
+changes, MAJOR for breaking changes to the pipeline contract.
+
+```bash
+python3 evals/check_version_bump.py origin/main...HEAD
+# FAIL: agent/ changed but VERSION was not bumped.  -> bump VERSION, push again
+```
+
+> **Note — one manual step to switch CI on:** the workflow file
+> `.github/workflows/evals.yml` (eval gates + this version gate, one step
+> each) cannot be uploaded by the Muse GitHub App, which has no
+> workflows permission. The repo owner must create it once from the GitHub
+> web UI: **Add file → Create new file → name it
+> `.github/workflows/evals.yml`** and paste the workflow below. Until then
+> the gates run locally with the commands above; after that, every push and
+> PR gets its green/red marks automatically.
+
+<details>
+<summary>Workflow to paste into <code>.github/workflows/evals.yml</code></summary>
+
+```yaml
+name: Evals
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: "Gate: agent changes bump VERSION"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 evals/check_version_bump.py --base "$BASE_SHA" --head HEAD
+
+      - name: "Gate: triage accuracy >= 85%"
+        if: always()
+        run: python3 evals/run_evals.py --gate accuracy
+
+      - name: "Gate: false discard rate <= 15%"
+        if: always()
+        run: python3 evals/run_evals.py --gate false-discard
+
+      - name: "Gate: rewrite completeness >= 95%"
+        if: always()
+        run: python3 evals/run_evals.py --gate rewrite
+```
+
+</details>
 
 ## Roadmap
 
